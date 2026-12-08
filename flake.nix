@@ -1,7 +1,7 @@
 {
   inputs = {
     flake-utils.url = "github:numtide/flake-utils";
-    nixpkgs.url = "github:NixOS/nixpkgs/26.05";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
   };
 
   outputs =
@@ -27,9 +27,17 @@
             cmake
             installShellFiles
             perl
+            pkg-config
           ];
 
-          env.SSL_CERT_FILE = "${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt";
+          buildInputs = with pkgs; [
+            zstd
+          ];
+
+          env = {
+            SSL_CERT_FILE = "${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt";
+            ZSTD_SYS_USE_PKG_CONFIG = true;
+          };
 
           postInstall = ''
             out_dir=$(find target -type d -path '*/build/cart-*/out' | head -1)
